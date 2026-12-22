@@ -3,7 +3,7 @@
 @font-face { font-family: "Zen Kaku"; src: url(fonts/zen-kaku-Black.woff2) format("woff2"); font-weight: 900; font-display: swap; }
 @font-face { font-family: "Digits"; src: url(fonts/digits.woff2) format("woff2"); font-weight: 100 800; }
 
-:root { --back: #000; --bright: #f4f4f0; --quiet: #979791; --line: #55554f; --orange: #ff8f2b; color-scheme: dark; }
+:root { --back: #000; --bright: #f4f4f0; --quiet: #979791; --line: #55554f; --accent: #4f9dff; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--back); }
 body { color: var(--quiet); font: 400 16px/1.65 "Zen Kaku", "Hiragino Sans", "Helvetica Neue", sans-serif; }
@@ -14,13 +14,24 @@ html, a, button { cursor: url(cursor.png) 14 14, auto; cursor: -webkit-image-set
 html.rolling, html.rolling * { cursor: none; }
 .football { position: fixed; top: 0; left: 0; z-index: 10; width: 28px; height: 28px; pointer-events: none; will-change: transform; }
 html:not(.rolling) .football { display: none; }
-.football svg { display: block; width: 100%; height: 100%; transition: transform .15s ease-out; }
-.football.over svg { transform: scale(1.3); }   /* the hand cursor is gone, so the ball grows over links instead */
+.football svg { display: block; width: 100%; height: 100%; }
+.football .skin { transition: opacity .15s; }
+.football .rim { fill: none; stroke: #000; stroke-width: 1.5; transition: stroke .15s, stroke-width .15s; }
+/* The hand cursor is gone, so over a link the ball turns to glass: a coloured ring you can read the link through. */
+.football.over .skin { opacity: .12; }
+.football.over .rim { stroke: var(--accent); stroke-width: 7; }
 
 /* Text on the left; the figure is fixed in the space to its right and stays put while the text scrolls. */
 body { padding: 13vh max(6vw, calc(50vw - 640px)) 12vh; }
 header, main { position: relative; z-index: 1; width: min(560px, 100%); }
 canvas { position: fixed; inset: 0; width: 100%; height: 100vh; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+
+/* The page waits, black, for the ball that opens it (play.js). If the ball is late the page shows by itself. */
+.opening header, .opening main { animation: wait 1.2s step-end; }
+@keyframes wait { from { visibility: hidden; } to { visibility: visible; } }
+canvas.cover { z-index: 9; height: 100%; pointer-events: none; }
+/* Specks of dust, behind everything. */
+canvas.dust { z-index: -1; height: 100%; pointer-events: none; }
 
 h1, h2, header p, b, .role { color: var(--bright); }
 h1 { font-size: 52px; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; }
@@ -38,22 +49,22 @@ b { font-weight: 500; }
 .work li p + p { margin-top: 2px; font-size: 15px; line-height: 1.6; }
 ul li { padding: 3px 0; }
 ul li span { margin-left: 8px; }
-nav { display: flex; gap: 24px; margin-top: 56px; }
+nav { display: flex; gap: 22px; margin-top: 32px; }
 
 a { color: var(--bright); text-decoration: none; }
 p a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
-a:hover { color: var(--orange); }
-::selection { background: var(--orange); color: #000; }
-:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+a:hover { color: var(--accent); }
+::selection { background: var(--accent); color: #000; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 @media (max-width: 900px) {
   body { padding: 40px 24px 48px; }
-  canvas { position: relative; display: block; width: calc(100% + 48px); height: 104vw; max-height: 78vh; margin: 0 -24px; }
+  header + canvas { position: relative; display: block; width: calc(100% + 48px); height: 104vw; max-height: 78vh; margin: 0 -24px; }
   h1 { font-size: 44px; }
   main { margin-top: 16px; }
   .role { display: block; }
   .when { display: block; }
   ul li { padding: 6px 0; }
-  nav { justify-content: space-between; margin-top: 40px; }
+  nav { margin-top: 10px; }
   nav a { padding: 10px 0; }
 }

@@ -14,12 +14,13 @@
       </radialGradient>
       <clipPath id="football-edge"><circle r="44"/></clipPath>
     </defs>
-    <circle r="46.5" fill="#000"/><circle r="44" fill="#ecece7"/>
+    <g class="skin"><circle r="46.5" fill="#000"/><circle r="44" fill="#ecece7"/>
     <g class="turn" clip-path="url(#football-edge)" fill="#141414" stroke="#141414" stroke-width="2.4" stroke-linejoin="round">
       <polygon points="0,-15 14.3,-4.6 8.8,12.1 -8.8,12.1 -14.3,-4.6"/>
       ${[0, 72, 144, 216, 288].map((a) => `<g transform="rotate(${a})"><polygon points="0,-48 15,-38 10,-27 -10,-27 -15,-38"/><path d="M0,-15 L0,-27 M10,-27 L23,-17" fill="none" stroke-width="2"/></g>`).join('')}
     </g>
-    <circle r="44" fill="url(#football-light)"/><circle r="44" fill="none" stroke="#000" stroke-width="1.5"/>
+    <circle r="44" fill="url(#football-light)"/></g>
+    <circle class="rim" r="44"/>
   </svg>`;
   const turn = ball.querySelector('.turn');
   let x = 0, y = 0, moved = 0, angle = 0, speed = IDLE, last = 0, on = false, running = false;
