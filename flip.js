@@ -82,7 +82,7 @@ const flip = (() => {
   // The ball will be at these places, each with a time and a radius.
   touch.trail = (places) => {
     const when = (x, y) => places.find((p) => Math.hypot(p.x - x, p.y - y) < p.r)?.time;
-    for (const text of document.querySelectorAll('header p, main > p, h2, .work p, ul li, nav a, main a')) {
+    for (const text of document.querySelectorAll('header p, main > p, h2, li p, nav a, main a')) {
       const { left, right, top, bottom } = text.getBoundingClientRect();
       if (!live.has(text) && places.some((p) => p.x + p.r > left && p.x - p.r < right && p.y + p.r > top && p.y - p.r < bottom)) start(text, when, 260);
     }

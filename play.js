@@ -159,7 +159,7 @@ let cooling;
 function light() {
   clearTimeout(cooling);
   title.open((x) => cover.began + (cover.shows(x, title.at().y) + .1) * 1000);
-  for (const line of document.querySelectorAll('header p, nav a, main > p, h2, .work p, ul li, .under button')) {
+  for (const line of document.querySelectorAll('header p, nav a, main > p, h2, li p, .under button')) {
     const { x, y } = line.getBoundingClientRect();
     line.style.setProperty('--at', `${cover.shows(x, y).toFixed(2)}s`);
   }
@@ -404,6 +404,16 @@ again.addEventListener('click', async () => {
   wake();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !sound.paused) uncover(); });
+// Scrolling, a key or a click ends the opening. The click does nothing else: the visitor cannot see what is under the sheet.
+function skip() {
+  if (!cover && !page.classList.contains('leaving')) return false;
+  uncover(); wake();
+  return true;
+}
+addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 3) skip(); }, { passive: true });
+addEventListener('touchmove', skip, { passive: true });
+addEventListener('keydown', (e) => { if (!e.repeat && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) skip(); });
+addEventListener('click', (e) => { if (e.isTrusted && skip()) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 // The other scripts have to be there too: on a reload the fonts can be ready first.
 const parsed = new Promise((done) => (document.readyState === 'loading' ? addEventListener('DOMContentLoaded', done) : done()));

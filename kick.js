@@ -43,7 +43,7 @@ const kick = (() => {
       const path = { ...curve({ x: name.x + name.wide * (narrow.matches ? mix(.05, .7) : mix(.4, .7)), y: name.y }, narrow.matches ? mix(-.4, .4) : -.13), long: HIT, name: true };
       if (!hits(path)) { before = 'name'; return path; }
     }
-    const lines = [...document.querySelectorAll('header p, nav a, main > p, h2, .work p, ul li')].map((line) => line.getBoundingClientRect()).filter((b) => b.bottom > 30 && b.top < innerHeight - 30);
+    const lines = [...document.querySelectorAll('header p, nav a, main > p, h2, li p')].map((line) => line.getBoundingClientRect()).filter((b) => b.bottom > 30 && b.top < innerHeight - 30);
     for (let k = 0; k < 80 && lines.length; k++) {
       const b = lines[Math.random() * lines.length | 0], dx = mix(b.left, b.right) - from.x, dy = mix(Math.max(b.top, 20), Math.min(b.bottom, innerHeight - 20)) - from.y, way = Math.atan2(dy, dx);
       if (Math.abs(Math.sin((way - before) / 2)) < .07 && k < 60) continue;
