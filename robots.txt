@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rahulshendre.github.io/sitemap.xml
+Sitemap: https://rahulshendre.github.io/dailypull/sitemap.xml

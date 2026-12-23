@@ -5,7 +5,8 @@
 
 :root { --back: #000; --bright: #f4f4f0; --quiet: #979791; --line: #55554f; --accent: #4f9dff; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; background: var(--back); }
+html { -webkit-text-size-adjust: 100%; background: var(--back); scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 body { color: var(--quiet); font: 400 16px/1.65 "Zen Kaku", "Hiragino Sans", "Helvetica Neue", sans-serif; }
 
 /* The cursor is a football everywhere, links included. */
@@ -15,21 +16,40 @@ html.rolling, html.rolling * { cursor: none; }
 .football { position: fixed; top: 0; left: 0; z-index: 10; width: 28px; height: 28px; pointer-events: none; will-change: transform; }
 html:not(.rolling) .football { display: none; }
 .football svg { display: block; width: 100%; height: 100%; }
-.football .skin { transition: opacity .15s; }
-.football .rim { fill: none; stroke: #000; stroke-width: 1.5; transition: stroke .15s, stroke-width .15s; }
-/* The hand cursor is gone, so over a link the ball turns to glass: a coloured ring you can read the link through. */
-.football.over .skin { opacity: .12; }
-.football.over .rim { stroke: var(--accent); stroke-width: 7; }
+.football .rim { fill: none; stroke: #000; stroke-width: 1.5; }
+
+/* The letters of a link while flip.js shows digits in their place. */
+::highlight(flipped) { color: transparent; }
+.flip { z-index: 2; pointer-events: none; }
+.flight { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; }
+h1.loose { color: transparent; }
 
 /* Text on the left; the figure is fixed in the space to its right and stays put while the text scrolls. */
-body { padding: 13vh max(6vw, calc(50vw - 640px)) 12vh; }
+body { padding: var(--top, 13vh) max(6vw, calc(50vw - 640px)) 12vh; }
 header, main { position: relative; z-index: 1; width: min(560px, 100%); }
-canvas { position: fixed; inset: 0; width: 100%; height: 100vh; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+canvas:where(:not(.flip)) { position: fixed; inset: 0; width: 100%; height: 100vh; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
 
 /* The page waits, black, for the ball that opens it (play.js). If the ball is late the page shows by itself. */
 .opening header, .opening main { animation: wait 1.2s step-end; }
 @keyframes wait { from { visibility: hidden; } to { visibility: visible; } }
-canvas.cover { z-index: 9; height: 100%; pointer-events: none; }
+/* As the panels of the football turn over, each line of text comes up in the accent colour and cools to its own. play.js sets
+   --at, its moment. */
+.landing :is(header p, nav a, main > p, h2, .work p, ul li, .under button), .landing :is(main > p, .work p, ul li) * { animation: cool .9s var(--at) backwards ease-out; }
+@keyframes cool { from { color: var(--accent); } }
+/* Under the football (play.js puts it there): kicks it, and plays the opening again with its sound. While the ball is away the
+   buttons make room for what Kubernetes says (kick.js). */
+.under { position: fixed; z-index: 1; display: flex; gap: 6px; transform: translateX(-50%); font-size: 14px; white-space: nowrap; }
+.under[hidden] { display: none; }
+.under button { padding: 6px 10px; border: 0; background: none; color: var(--quiet); font: inherit; }
+.under button { transition: color .25s; }
+.under .kick { color: var(--bright); }
+.under button:hover { color: var(--accent); }
+.log { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); color: var(--accent); font: 12px/23px Menlo, Consolas, monospace; white-space: pre; pointer-events: none; }
+.under.busy button { color: transparent; transition: none; pointer-events: none; }
+.told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* While the page waits for the breath before the kick, it goes dark. */
+.leaving :is(header, main, canvas:not(.cover), .under) { opacity: 0; transition: opacity .3s ease-in; }
+canvas.cover { z-index: 9; height: 100%; }
 /* Specks of dust, behind everything. */
 canvas.dust { z-index: -1; height: 100%; pointer-events: none; }
 
@@ -52,14 +72,16 @@ ul li span { margin-left: 8px; }
 nav { display: flex; gap: 22px; margin-top: 32px; }
 
 a { color: var(--bright); text-decoration: none; }
-p a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
+:is(p, li) a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
 a:hover { color: var(--accent); }
 ::selection { background: var(--accent); color: #000; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   body { padding: 40px 24px 48px; }
   header + canvas { position: relative; display: block; width: calc(100% + 48px); height: 104vw; max-height: 78vh; margin: 0 -24px; }
+  .under { position: absolute; }
+  .log { font-size: 11px; }
   h1 { font-size: 44px; }
   main { margin-top: 16px; }
   .role { display: block; }
@@ -67,4 +89,9 @@ a:hover { color: var(--accent); }
   ul li { padding: 6px 0; }
   nav { margin-top: 10px; }
   nav a { padding: 10px 0; }
+}
+
+@media print {
+  :root { --bright: #000; --quiet: #333; --line: #999; }
+  canvas, .under, .football { display: none !important; }
 }

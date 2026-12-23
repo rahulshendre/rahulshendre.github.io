@@ -1,5 +1,5 @@
-// Dust. A few specks drift behind the page, like dust in a beam of light: near ones are bigger and faster, the cursor stirs
-// them, and scrolling slides them by depth.
+// Dust. Specks drift behind the page, most of them tiny and far away, a few near, bigger and faster. The cursor stirs them, and
+// scrolling slides them by depth.
 (() => {
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,7 +9,7 @@
   let W, H, ratio, column, specks = [], last = 0, scrolled = scrollY, hand = null, blank = true;
 
   const speck = () => ({
-    x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, near: .3 + Math.random() ** 2 * .7,
+    x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, near: .16 + Math.random() ** 4.5 * .84,
     phase: Math.random() * 6.3, blink: .4 + Math.random() * .8, ink: Math.random() < .16 ? accent : '#f4f4f0',
   });
   function fit() {
@@ -18,8 +18,8 @@
     for (const s of specks) { s.x *= w / W; s.y *= h / H; }
     W = w; H = h; sheet.width = W * ratio; sheet.height = H * ratio;
     const text = document.querySelector('main').getBoundingClientRect();
-    column = W > 900 ? [text.left - 20, text.right + 20] : [0, 0];   // specks are fainter behind the text, or they read as stray commas
-    const count = Math.round(Math.min(80, Math.max(26, W * H / 17000)));
+    column = W > 960 ? [text.left - 20, text.right + 20] : [0, 0];   // specks are fainter behind the text, or they read as stray commas
+    const count = Math.round(Math.min(480, Math.max(150, W * H / 2830)));
     while (specks.length < count) specks.push(speck());
     specks.length = count;
   }
@@ -42,10 +42,10 @@
       s.x += (s.vx + s.near * .1 + Math.sin(t * .31 + s.phase) * .1) * dt;
       s.y += (s.vy - s.near * .13 + Math.cos(t * .23 + s.phase * 2) * .07) * dt - slid * s.near * .22;
       s.x = (s.x % (W + 20) + W + 20) % (W + 20); s.y = (s.y % (H + 20) + H + 20) % (H + 20);
-      const hush = s.x - 10 > column[0] && s.x - 10 < column[1] ? .45 : 1;
-      air.globalAlpha = hush * s.near * (.55 + .35 * Math.sin(t * s.blink + s.phase));
+      const hush = W <= 960 ? .6 : s.x - 10 > column[0] && s.x - 10 < column[1] ? .45 : 1;
+      air.globalAlpha = hush * (.12 + s.near * .88) * (.55 + .35 * Math.sin(t * s.blink + s.phase));
       air.fillStyle = s.ink;
-      air.beginPath(); air.arc(s.x - 10, s.y - 10, .6 + s.near * 1.05, 0, 7); air.fill();
+      air.beginPath(); air.arc(s.x - 10, s.y - 10, .45 + s.near * 1.2, 0, 7); air.fill();
     }
     if (hand) { hand.dx *= .6; hand.dy *= .6; if (Math.abs(hand.dx) + Math.abs(hand.dy) < .1) hand = null; }
   }

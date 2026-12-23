@@ -1,6 +1,8 @@
 # Portfolio
 
-A one-page personal site. You are drawn live in 0s and 1s next to a football that turns slowly on a tilted axis. When the page loads, the ball fills the screen, flies off to the ground and rolls into place, and the digits it stirs up rise and build you. The cursor is a football too. It rolls as you move it and ploughs through the digits: they flip, glow, scatter and find their way back. Over a link it turns to glass, so you can read the link through it. Rolling it across the ball gives the ball a spin. Specks of dust drift behind the page. It is plain HTML, CSS and JavaScript, with nothing to build.
+A one-page personal site. You are drawn live in 0s and 1s next to a football that turns slowly on a tilted axis. When the page loads, a football is kicked at the camera, hangs in slow motion and hits the glass. A ripple runs through the leather, and the panels turn over one by one with the page on their other side. Your name opens as 0s and 1s that close up into letters. The cursor is a football too. It rolls as you move it and ploughs through the digits: they flip, glow, scatter and find their way back. When it touches a link, it shrinks and the letters flip through 0s and 1s before they settle back. Rolling it across your name breaks the letters into digits. Rolling it across the ball gives the ball a spin.
+
+**Kick the ball** treats the football as a pod. The ball flies off through your name and is gone, and Kubernetes starts another one: the line under it shows what `kubectl get pods` would say. Specks of dust drift behind the page. It is plain HTML, CSS and JavaScript, with nothing to build.
 
 ## View it
 
@@ -9,22 +11,36 @@ Open `index.html` in a browser.
 ## Change it
 
 - Text and links are in `index.html`.
-- Colours, type and the cursor are in `style.css`. `--accent` is the one colour on the page: the ball's panels, link hovers, the glow and some of the dust all use it. The tab icon, `ball.svg`, has its own copy.
-- The drawing, the turning ball and the push are in `play.js`. `TURN` sets how many seconds one turn of the ball takes.
+- Colours, type and the cursor are in `style.css`. `--accent` is the one colour on the page: the ball's panels, link hovers, the glow and some of the dust all use it. The tab icon has its own copy.
+- The drawing, the turning ball and the push are in `play.js`. `TURN` sets how many seconds one turn of the ball takes. `glitch()` turns short runs of digits blue while the page scrolls.
 - `dust.js` draws the drifting specks.
-- The way you appear when the page loads is `arrive` and `rise` in `play.js`. `HOLD`, `FLY` and `ROLL` set how many seconds the ball fills the screen, flies away and rolls. On a slow connection, or when you come back to the page, the ball only rolls in.
-- `opening.js` draws the ball that fills the screen, with WebGL 2. Where WebGL 2 is missing, the ball only rolls in.
+- `kick.m4a` is the sound of the opening. Browsers block sound until the visitor presses something, so the first opening is silent. The **Replay with sound** button under the football plays it again with the sound. `LEAD` in `play.js` is how many seconds into the file the kick comes. If you change any of the times in `opening.js`, make the sound again to match.
+- `boot.m4a` is the sound of **Kick the ball**. It follows the times at the top of `kick.js`.
+- `opening.js` draws the opening, with WebGL 2. `KICK`, `SLOW` and `SLAM` set how many seconds the ball flies in, hangs in slow motion and needs from there to the glass. `LOOSE` is the wait before the first panel moves, `WAVE` is the time from the first panel to the last, and `TURN_OVER` is how long one panel takes. The page skips the opening on a slow connection, when you come back to the page, and where WebGL 2 is missing. You are then there at once.
+- `name.js` turns your name into digits and back. It uses the same digits and the same push as the figure.
+- `kick.js` runs **Kick the ball**: `HIT`, `GONE`, `MAKE`, `READY` and `DONE` are the seconds from the kick to each step.
 - `figure.js` holds the figure itself, as two grids of brightness values.
 - `cursor.js` draws the football cursor. It rolls as the mouse moves, then settles into a slow spin. `IDLE` sets that spin.
+- `flip.js` turns the letters of a link into 0s and 1s. `STAY` sets how many milliseconds they show. It draws the digits over the text and never changes the text itself, so screen readers and copying are not affected.
+- `icon.svg` is the tab icon: the figure and the ball from `figure.js`, on a grid of 32 by 32 pixels. `favicon.ico` has a smaller drawing for 16 pixels. `favicon.ico` and `touch.png` are the same icon for older browsers and for phone home screens. Make them again if you change it.
+- `FACE` in `play.js` is the row of the drawing that your name lines up with on a wide screen.
 - `cursor.png` and `cursor@2x.png` are the still football cursor for touch screens, reduced motion and no JavaScript.
 
-`figure.js` is made from a photo that is not in this repository.
+`figure.js` is made from a photo that is not in this repository. `kick.m4a` and `boot.m4a` are made by a Python script that is not in this repository either. It mixes computed sounds with recordings from [Freesound](https://freesound.org), all released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Deploy
 
 GitHub Pages serves the `main` branch at https://rahulshendre.github.io. Push to `main` to update the site. The `.nojekyll` file tells GitHub Pages to serve the files as they are.
 
-`og.png` is the picture a link to the site shows on X, LinkedIn and chat apps. Those sites need its full address, so if the site moves to another domain, change the `og:url`, `og:image` and `twitter:image` lines in the `<head>` of `index.html`.
+`og.png` is the picture a link to the site shows on X, LinkedIn and chat apps. `figure.png` is the picture of you for search engines, named in the `application/ld+json` block.
+
+If the site moves to another domain, change the address in these places:
+
+- the `canonical`, `og:url`, `og:image` and `twitter:image` lines and the `application/ld+json` block in the `<head>` of `index.html`
+- `robots.txt`
+- `sitemap.xml`
+
+When you change the text, set `dateModified` in `index.html` and `lastmod` in `sitemap.xml` to that day.
 
 To remake `og.png`, take a 1200 by 630 screenshot of the page after the figure has drawn in.
 
