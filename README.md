@@ -12,13 +12,13 @@ Open `index.html` in a browser.
 
 - Text and links are in `index.html`.
 - Colours, type and the cursor are in `style.css`. `--accent` is the one colour on the page: the ball's panels, link hovers, the glow and some of the dust all use it. The tab icon has its own copy.
-- The drawing, the turning ball and the push are in `play.js`. `TURN` sets how many seconds one turn of the ball takes. `glitch()` turns short runs of digits blue while the page scrolls.
+- The drawing, the turning ball and the push are in `play.js`. `TURN` sets how many seconds one turn of the ball takes. `glitch()` turns short runs of digits blue, many of them while the page scrolls. `IDLE` sets how often it happens the rest of the time.
 - `dust.js` draws the drifting specks.
 - `kick.m4a` is the sound of the opening. Browsers block sound until the visitor presses something, so the first opening is silent. The **Replay with sound** button under the football plays it again with the sound. `LEAD` in `play.js` is how many seconds into the file the kick comes. If you change any of the times in `opening.js`, make the sound again to match.
-- `boot.m4a` is the sound of **Kick the ball**. It follows the times at the top of `kick.js`.
+- `boot.m4a` and `miss.m4a` are the sounds of **Kick the ball**. The first is for a ball that hits your name, the second for one that misses it. They follow the times at the top of `kick.js`.
 - `opening.js` draws the opening, with WebGL 2. `KICK`, `SLOW` and `SLAM` set how many seconds the ball flies in, hangs in slow motion and needs from there to the glass. `LOOSE` is the wait before the first panel moves, `WAVE` is the time from the first panel to the last, and `TURN_OVER` is how long one panel takes. The page skips the opening on a slow connection, when you come back to the page, and where WebGL 2 is missing. You are then there at once.
 - `name.js` turns your name into digits and back. It uses the same digits and the same push as the figure.
-- `kick.js` runs **Kick the ball**: `HIT`, `GONE`, `MAKE`, `READY` and `DONE` are the seconds from the kick to each step.
+- `kick.js` runs **Kick the ball**: `HIT`, `GONE`, `MAKE`, `READY` and `DONE` are the seconds from the kick to each step. `shot()` picks a random line of the text for each kick. The ball flies through it, never close to the way it went before and never through the figure.
 - `figure.js` holds the figure itself, as two grids of brightness values.
 - `cursor.js` draws the football cursor. It rolls as the mouse moves, then settles into a slow spin. `IDLE` sets that spin.
 - `flip.js` turns the letters of a link into 0s and 1s. `STAY` sets how many milliseconds they show. It draws the digits over the text and never changes the text itself, so screen readers and copying are not affected.
@@ -26,7 +26,7 @@ Open `index.html` in a browser.
 - `FACE` in `play.js` is the row of the drawing that your name lines up with on a wide screen.
 - `cursor.png` and `cursor@2x.png` are the still football cursor for touch screens, reduced motion and no JavaScript.
 
-`figure.js` is made from a photo that is not in this repository. `kick.m4a` and `boot.m4a` are made by a Python script that is not in this repository either. It mixes computed sounds with recordings from [Freesound](https://freesound.org), all released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+`figure.js` is made from a photo that is not in this repository. `kick.m4a`, `boot.m4a` and `miss.m4a` are made by a Python script that is not in this repository either. It mixes computed sounds with recordings from [Freesound](https://freesound.org), all released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Deploy
 
@@ -43,6 +43,10 @@ If the site moves to another domain, change the address in these places:
 When you change the text, set `dateModified` in `index.html` and `lastmod` in `sitemap.xml` to that day.
 
 To remake `og.png`, take a 1200 by 630 screenshot of the page after the figure has drawn in.
+
+## Logos
+
+The envelope, GitHub and LinkedIn logos in the header come from [Font Awesome Free](https://fontawesome.com) 5.15.2, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The logos belong to their owners.
 
 ## Fonts
 

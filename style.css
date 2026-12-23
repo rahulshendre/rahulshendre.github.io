@@ -47,7 +47,7 @@ canvas:where(:not(.flip)) { position: fixed; inset: 0; width: 100%; height: 100v
 .log { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); color: var(--accent); font: 12px/23px Menlo, Consolas, monospace; white-space: pre; pointer-events: none; }
 .under.busy button { color: transparent; transition: none; pointer-events: none; }
 .told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-/* While the page waits for the breath before the kick, it goes dark. */
+/* While the page waits for the kick, it goes dark. */
 .leaving :is(header, main, canvas:not(.cover), .under) { opacity: 0; transition: opacity .3s ease-in; }
 canvas.cover { z-index: 9; height: 100%; }
 /* Specks of dust, behind everything. */
@@ -69,7 +69,10 @@ b { font-weight: 500; }
 .work li p + p { margin-top: 2px; font-size: 15px; line-height: 1.6; }
 ul li { padding: 3px 0; }
 ul li span { margin-left: 8px; }
-nav { display: flex; gap: 22px; margin-top: 32px; }
+nav { display: flex; gap: clamp(10px, 33.3vw - 111px, 22px); margin-top: 32px; }
+nav a { display: flex; align-items: center; gap: 7px; }
+nav svg { position: relative; top: 1px; width: 15px; height: 15px; fill: var(--quiet); }
+nav a:hover svg { fill: currentColor; }
 
 a { color: var(--bright); text-decoration: none; }
 :is(p, li) a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
@@ -90,6 +93,9 @@ a:hover { color: var(--accent); }
   nav { margin-top: 10px; }
   nav a { padding: 10px 0; }
 }
+
+/* No room for the logos. */
+@media (max-width: 370px) { nav { gap: 22px; } nav svg { display: none; } }
 
 @media print {
   :root { --bright: #000; --quiet: #333; --line: #999; }

@@ -137,11 +137,12 @@ function twinkle() {
   }
 }
 
-// While the page scrolls, short runs of digits in the figure flip and turn blue, and cool back to white.
+// Short runs of digits in the figure flip and turn blue, and cool back to white: one now and then, and many while the page scrolls.
+const IDLE = .22;   // the chance of a run at each step of the flicker, about three a second
 let stir = 0, scrolled = scrollY;
 addEventListener('scroll', () => { stir = Math.min(stir + Math.abs(scrollY - scrolled), 240); scrolled = scrollY; }, { passive: true });
 function glitch() {
-  for (let k = Math.ceil(stir / 40); k > 0; k--) {
+  for (let k = stir ? Math.ceil(stir / 40) : Math.random() < IDLE; k > 0; k--) {
     const from = grid.solid[Math.random() * grid.solid.length | 0], long = (4 + Math.random() * 12) * grid.scale, tall = 1 + Math.random() * 2.5 * grid.scale | 0;
     for (let r = 0; r < tall; r++) for (let c = Math.random() * 4 | 0; c < long; c++) {
       const i = from + r * grid.width + c;
@@ -322,7 +323,7 @@ function tick(now) {
   const away = kick.step(now);
   if (away) dirty = true;
   if (Math.abs(whirl) > .002) dirty = true;   // a pushed ball turns fast enough to need every frame
-  if (now - stepped > TICK) { stepped = now; twinkle(); if (cover) stir = 0; else if (stir) glitch(); dirty = true; }
+  if (now - stepped > TICK) { stepped = now; twinkle(); if (cover) stir = 0; else glitch(); dirty = true; }
   if (dirty) render();
   dirty = false;
   if (seen || cover || away) wake();
@@ -370,7 +371,7 @@ document.fonts.addEventListener('loadingdone', refit);   // the text font can ar
 calm.addEventListener('change', () => { under.hidden = calm.matches; if (calm.matches) settle(); else wake(); });
 new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; wake(); }).observe(canvas);
 // The opening once more, with its sound. Browsers keep a page silent until the visitor presses something, so the first one is mute.
-const LEAD = .6;   // the kick is this far into the file, after a breath in
+const LEAD = .6;   // the kick is this far into the file
 const sound = new Audio();
 let fading, asked = false;
 for (const early of ['pointerenter', 'focus', 'pointerdown']) again.addEventListener(early, () => { sound.src ||= 'kick.m4a'; });

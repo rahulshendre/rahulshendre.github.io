@@ -1,7 +1,7 @@
 // When the football touches a link, its letters turn into 0s and 1s for a moment, from the place it was touched outwards, and turn
-// back. The text itself is never changed: a highlight makes the letters see-through, and the
+// back. The kicked ball does the same to all the text it goes through (flip.trail). The text itself is never changed: a highlight makes the letters see-through, and the
 // digits and the line under them are drawn on a canvas on top.
-// Where highlights are missing the link only changes colour.
+// Where highlights are missing the link only changes colour, and the kicked ball leaves the text as it is.
 const flip = (() => {
   const SPREAD = .8, STAY = 240, STEP = 48;   // pixels a millisecond, and milliseconds: how long a place shows digits, and each digit
   if (!window.Highlight || !CSS.highlights) return () => {};
@@ -12,9 +12,9 @@ const flip = (() => {
 
   const snap = (x, { left, ratio }) => left + Math.round((x - left) * ratio) / ratio;   // to a whole pixel, or the line has gaps
 
-  // The words of a link as they stand on the screen, one for each line they are on, with their letters.
+  // The words of a link, or of a line of text without its links, as they stand on the screen, one for each line they are on, with their letters.
   function read(link) {
-    const words = [], walk = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    const words = [], walk = document.createTreeWalker(link, NodeFilter.SHOW_TEXT, (node) => node.parentElement.closest('a') === link.closest('a') ? 1 : 2);
     for (let node, word; (node = walk.nextNode()); word = null) for (let i = 0; i < node.length; i++) {
       const range = new StaticRange({ startContainer: node, startOffset: i, endContainer: node, endOffset: i + 1 }), box = document.createRange();
       box.setStart(node, i); box.setEnd(node, i + 1);
@@ -25,7 +25,8 @@ const flip = (() => {
     }
     return words;
   }
-  function start(link, x, y) {
+  // `when` gives the moment a place on the screen is hit, in milliseconds from now, or nothing if it is not.
+  function start(link, when, stay) {
     const words = read(link), style = getComputedStyle(link), size = parseFloat(style.fontSize), ratio = Math.min(3, devicePixelRatio || 1), PAD = 4;
     if (!words.length) return;
     const left = Math.min(...words.map((w) => w.x)) - PAD, top = Math.min(...words.map((w) => w.y)) - PAD;
@@ -41,12 +42,13 @@ const flip = (() => {
     const places = words.flatMap((word) => {   // evenly spaced digits, as many as fit the word
       const n = Math.max(1, Math.round((word.right - word.x) / (size * .58))), step = (word.right - word.x) / n;
       const row = Array.from({ length: n }, (_, k) => {
-        const at = word.x + step * (k + .5), from = Math.hypot(at - x, word.y + size / 2 - y) / SPREAD;
-        return { x: at, y: word.y + rise, step, from, to: from + STAY + Math.random() * 40, letters: [] };
+        const at = word.x + step * (k + .5), from = when(at, word.y + size / 2);
+        return { x: at, y: word.y + rise, step, from, to: from + STAY + Math.random() * stay, letters: [] };
       });
       for (const letter of word.letters) row[Math.min(n - 1, (letter.x - word.x) / step | 0)].letters.push(letter.range);
       return row;
-    });
+    }).filter((p) => p.from !== undefined);
+    if (!places.length) return;
     document.body.append(canvas);
     if (!live.size) requestAnimationFrame(frame);
     live.set(link, { canvas, pen, places, ratio, line: style.textDecorationLine === 'none' ? 0 : parseFloat(style.textUnderlineOffset) || 0, left, top, wide, high, began: performance.now() });
@@ -74,6 +76,17 @@ const flip = (() => {
     }
     if (live.size) requestAnimationFrame(frame);
   }
-  addEventListener('resize', () => { for (const link of live.keys()) stop(link); });
-  return (link, x, y) => { if (!live.has(link) && !dark()) start(link, x, y); };
+  const clear = () => { for (const link of live.keys()) stop(link); };
+  addEventListener('resize', clear);
+  const touch = (link, x, y) => { if (!live.has(link) && !dark()) start(link, (px, py) => Math.hypot(px - x, py - y) / SPREAD, 40); };
+  // The ball will be at these places, each with a time and a radius.
+  touch.trail = (places) => {
+    const when = (x, y) => places.find((p) => Math.hypot(p.x - x, p.y - y) < p.r)?.time;
+    for (const text of document.querySelectorAll('header p, main > p, h2, .work p, ul li, nav a, main a')) {
+      const { left, right, top, bottom } = text.getBoundingClientRect();
+      if (!live.has(text) && places.some((p) => p.x + p.r > left && p.x - p.r < right && p.y + p.r > top && p.y - p.r < bottom)) start(text, when, 260);
+    }
+  };
+  touch.clear = clear;
+  return touch;
 })();
