@@ -34,6 +34,8 @@ GitHub Pages serves the `main` branch at https://rahulshendre.com. Push to `main
 
 `og.png` is the picture a link to the site shows on X, LinkedIn and chat apps. `figure.png` is the picture of you for search engines, named in the `application/ld+json` block.
 
+The last script in `index.html` counts visits with [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/). It sets no cookies. The `token` in it is public.
+
 If the site moves to another domain, change the address in these places:
 
 - the `canonical`, `og:url`, `og:image` and `twitter:image` lines and the `application/ld+json` block in the `<head>` of `index.html`
