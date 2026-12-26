@@ -19,6 +19,7 @@ Open `index.html` in a browser.
 - `opening.js` draws the opening, with WebGL 2. `KICK`, `SLOW` and `SLAM` set how many seconds the ball flies in, hangs in slow motion and needs from there to the glass. `LOOSE` is the wait before the first panel moves, `WAVE` is the time from the first panel to the last, and `TURN_OVER` is how long one panel takes. The page skips the opening on a slow connection, when you come back to the page, and where WebGL 2 is missing. You are then there at once. Scrolling, a key or a click ends it early.
 - `name.js` turns your name into digits and back. It uses the same digits and the same push as the figure.
 - `kick.js` runs **Kick the ball**: `HIT`, `GONE`, `MAKE`, `READY` and `DONE` are the seconds from the kick to each step. `shot()` picks a random line of the text for each kick. The ball flies through it, never close to the way it went before and never through the figure.
+- `counter.js` writes the last line of the page: how many people were here and how many times the ball was kicked. A browser counts as one visitor a day, and every kick counts. If the counter does not answer, the line stays hidden.
 - `figure.js` holds the figure itself, as two grids of brightness values.
 - `cursor.js` draws the football cursor. It rolls as the mouse moves, then settles into a slow spin. `IDLE` sets that spin.
 - `flip.js` turns the letters of a link into 0s and 1s. `STAY` sets how many milliseconds they show. It draws the digits over the text and never changes the text itself, so screen readers and copying are not affected.
@@ -36,12 +37,15 @@ GitHub Pages serves the `main` branch at https://rahulshendre.com. Push to `main
 
 The last script in `index.html` counts visits with [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/). It sets no cookies. The `token` in it is public.
 
+The numbers in the last line come from a [Cloudflare Worker](https://developers.cloudflare.com/workers/) at `count.rahulshendre.com`. Its code is in `counter/worker.js` and the tables of its D1 database are in `counter/schema.sql`. The Worker needs a D1 binding named `DB`. A push does not deploy it: copy the code into the Worker in the Cloudflare dashboard.
+
 If the site moves to another domain, change the address in these places:
 
 - the `canonical`, `og:url`, `og:image` and `twitter:image` lines and the `application/ld+json` block in the `<head>` of `index.html`
 - `CNAME`, which GitHub Pages reads for the custom domain
 - `robots.txt`
 - `sitemap.xml`
+- `SITE` in `counter/worker.js` and `SERVER` in `counter.js`
 
 When you change the text, set `dateModified` in `index.html` and `lastmod` in `sitemap.xml` to that day.
 

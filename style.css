@@ -68,6 +68,8 @@ b { font-weight: 900; }
 .when { flex: none; color: var(--quiet); font-size: 14px; font-variant-numeric: tabular-nums; }
 ul li + li { margin-top: 6px; }
 li p + p { margin-top: 2px; font-size: 15px; line-height: 1.6; }
+.seen { margin-top: 48px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.seen[hidden] { display: none; }
 small { margin-left: 6px; color: var(--quiet); font-size: 15px; }
 nav { display: flex; gap: clamp(10px, 33.3vw - 111px, 22px); margin-top: 32px; }
 nav a { display: flex; align-items: center; gap: 7px; }
@@ -92,6 +94,7 @@ a { color: var(--bright); text-decoration: none; }
   main { margin-top: 16px; }
   .role { display: block; }
   .when { display: block; }
+  .seen { display: flex; flex-wrap: wrap; gap: 0 16px; }
   ul li + li { margin-top: 12px; }
   nav { margin-top: 10px; }
   nav a { padding: 10px 0; }

@@ -67,6 +67,7 @@ const kick = (() => {
     say(`${pod}  Terminating`); told.textContent = 'The ball is gone. Kubernetes is starting another one.';
     // The boot goes through the legs of the figure on its way to the ball.
     pointer = now.boot = { fromX: home.x + home.r * 5.4, fromY: home.y - home.r * 1.2, x: home.x + home.r * 1.2, y: home.y - home.r * .1 };
+    dispatchEvent(new Event('kicked'));
     fetchSounds(); now.sound = sounds[now.name ? 'boot' : 'miss']; now.sound.currentTime = 0; now.sound.play().catch(() => {});
     wake();
   }
@@ -103,10 +104,11 @@ const kick = (() => {
     if (t > MAKE) ready = clamp((t - MAKE) / (READY - MAKE));
     if (t > READY && !now.up) { now.up = true; pod = now.next; told.textContent = 'The new ball is there.'; whirl = .16; }
     if (t > DONE + (times === 1 ? 1 : 0)) { now = null; canvas.remove(); say(''); button.textContent = 'Kick it again'; return true; }
-    say(t < 1.05 ? `${pod}  Terminating` : t < MAKE ? '0/1 ready, starting another' : t < READY ? `${now.next}  ContainerCreating` : t < READY + .9 ? `${pod}  Running` : times === 1 ? 'Kill a pod, Kubernetes starts a new one.' : `1/1 ready, ${times} kicked so far`);
+    say(t < 1.05 ? `${pod}  Terminating` : t < MAKE ? '0/1 ready, starting another' : t < READY ? `${now.next}  ContainerCreating` : t < READY + .9 ? `${pod}  Running` : times === 1 ? 'Kill a pod, Kubernetes starts a new one.' : `1/1 ready, ${(ball.total || times).toLocaleString('en')} kicked so far`);
     return true;
   }
   button.addEventListener('click', start);
   document.querySelector('canvas').addEventListener('click', (e) => { const b = canvasAt(); if (grid && Math.hypot(e.clientX - b.x - home.x, e.clientY - b.y - home.y) < home.r + 8) start(); });
-  return { step, stop };
+  const ball = { step, stop, total: 0 };   // counter.js sets the total: the kicks of everyone
+  return ball;
 })();
