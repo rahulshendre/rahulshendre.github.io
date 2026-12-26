@@ -30,13 +30,14 @@ Open `index.html` in a browser.
 
 ## Deploy
 
-GitHub Pages serves the `main` branch at https://rahulshendre.github.io. Push to `main` to update the site. The `.nojekyll` file tells GitHub Pages to serve the files as they are.
+GitHub Pages serves the `main` branch at https://rahulshendre.com. Push to `main` to update the site. The `.nojekyll` file tells GitHub Pages to serve the files as they are.
 
 `og.png` is the picture a link to the site shows on X, LinkedIn and chat apps. `figure.png` is the picture of you for search engines, named in the `application/ld+json` block.
 
 If the site moves to another domain, change the address in these places:
 
 - the `canonical`, `og:url`, `og:image` and `twitter:image` lines and the `application/ld+json` block in the `<head>` of `index.html`
+- `CNAME`, which GitHub Pages reads for the custom domain
 - `robots.txt`
 - `sitemap.xml`
 
